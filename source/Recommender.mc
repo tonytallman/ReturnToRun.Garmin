@@ -10,14 +10,21 @@ class Recommendation {
 	}
 }
 
-// Pure recommendation rules: the next workout is the latest entry, moved only
-// by its rating. Time since that run does not change the result.
+// Pure recommendation rules. Callers pass today so the rules do not read the clock.
 module Recommender {
-	function recommend(latest as HistoryEntry?, maxWorkoutId as Number) as Recommendation {
+	// Two weeks, counted in calendar days since the newest entry's date.
+	const RESTART_DAYS_SINCE = 14;
+
+	function recommend(latest as HistoryEntry?, today as CalendarDay, maxWorkoutId as Number) as Recommendation {
 		if (latest == null) {
 			return new Recommendation(FIRST_WORKOUT_ID, false);
 		}
 		var latestEntry = latest as HistoryEntry;
+		// No workout in the last two weeks: start again at workout 1. The program
+		// is not marked complete, whatever the last rating was.
+		if (latestEntry.date.daysUntil(today) >= RESTART_DAYS_SINCE) {
+			return new Recommendation(FIRST_WORKOUT_ID, false);
+		}
 		var raw = latestEntry.workoutId + Rating.step(latestEntry.rating);
 		var complete = raw > maxWorkoutId;
 		var clamped = raw;

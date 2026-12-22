@@ -42,8 +42,10 @@ module TestSupport {
 		Test.assertMessage(actual == null, message);
 	}
 
-	function expectRecommendation(latest as HistoryEntry?, workoutId as Number, complete as Boolean, message as String) as Void {
-		var result = Recommender.recommend(latest, 40);
+	// today is the day the recommendation is asked for. Tests that do not care
+	// about the gap pass the entry's own day, or sampleMonday() for no entry.
+	function expectRecommendation(latest as HistoryEntry?, today as CalendarDay, workoutId as Number, complete as Boolean, message as String) as Void {
+		var result = Recommender.recommend(latest, today, 40);
 		Test.assertEqualMessage(workoutId, result.workoutId, message);
 		Test.assertMessage(result.programComplete == complete, message + " complete");
 	}
